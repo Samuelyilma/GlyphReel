@@ -17,6 +17,9 @@ output/
 *.ogv
 *.ogg
 
+# The one intentional public demo video
+!docs/demo.mp4
+
 # Dependencies / builds / caches
 node_modules/
 dist/

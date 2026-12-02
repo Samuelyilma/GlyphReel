@@ -1,5 +1,4 @@
-<!-- Place a screen recording at docs/demo.gif to show the app here. -->
-![GlyphReel demo](docs/demo.gif)
+[Watch the demo — a real video rendered as colored text characters](docs/demo.mp4)
 
 # GlyphReel
 
