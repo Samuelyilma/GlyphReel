@@ -1,0 +1,19 @@
+Bundled fonts (offline, no CDN)
+===============================
+
+Inter
+  Files:  Inter-Regular.woff2, Inter-Medium.woff2,
+          Inter-SemiBold.woff2, Inter-Bold.woff2
+  Author: Rasmus Andersson
+  Source: https://github.com/rsms/inter
+  License: SIL Open Font License 1.1 (https://openfontlicense.org)
+
+JetBrains Mono
+  Files:  JetBrainsMono-Regular.woff2, JetBrainsMono-Bold.woff2
+  Author: JetBrains
+  Source: https://github.com/JetBrains/JetBrainsMono
+  License: SIL Open Font License 1.1 (https://openfontlicense.org)
+
+Both font families are redistributed under the SIL Open Font License 1.1.
+The license permits bundling and web use; the font files are not sold
+separately and are unmodified.

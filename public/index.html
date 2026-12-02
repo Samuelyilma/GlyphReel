@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>GlyphReel — Turn video into living text</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================================================================== -->
+<!-- Local SVG icon sprite (no external icons, no CDN)                     -->
+<!-- ==================================================================== -->
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></symbol>
+  <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 103-6.7"/><path d="M3 3v6h6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M3 16v3a2 2 0 002 2h3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c1.4 0 2-1 2-2 0-1.5 1-2 2-2h2a3 3 0 003-3 9 9 0 00-9-11z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-presets" viewBox="0 0 24 24"><path d="M4 6h6M14 6h6M4 12h10M18 12h2M4 18h3M11 18h9"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 18v2h16v-2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-3v10l-4-3z"/></symbol>
+</svg>
+
+<!-- ==================================================================== -->
+<!-- LANDING SCREEN                                                        -->
+<!-- ==================================================================== -->
+<section id="landing" class="screen landing">
+  <canvas id="falling-bg" class="falling-bg" aria-hidden="true"></canvas>
+  <div class="landing-vignette" aria-hidden="true"></div>
+
+  <header class="topbar landing-topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 4h16v4H8zM4 8h4v16H4zM24 8h4v8h-4zM8 24h16v4H8zM16 16h8v4h-8zM12 12h8v4h-8z"/></svg>
+      <span class="brand-name">GlyphReel</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-quiet" id="landing-help" data-tip="Keyboard shortcuts and help"><svg class="icon"><use href="#i-help"/></svg> Help</button>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <div class="hero">
+      <div class="hero-tag"><span class="pulse-dot"></span> LOCAL · PRIVATE · NO UPLOADS</div>
+      <h1>Turn your videos into <span class="accent-text">living text.</span></h1>
+      <p class="hero-sub">GlyphReel renders wallpaper-ready videos made entirely of glowing text characters — with a live preview and frame-accurate export.</p>
+
+      <button class="btn btn-primary btn-xl" id="choose-btn">
+        <svg class="icon"><use href="#i-video"/></svg> Choose a video
+      </button>
+
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop a video here or click to choose one">
+        <div class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></div>
+        <strong>Drop your video here</strong>
+        <span>or click to browse · MP4, WebM, MOV, MKV</span>
+        <small>Everything stays on your PC — nothing is uploaded</small>
+      </div>
+
+      <input type="file" id="file-input" accept="video/*,.mkv,.mov,.mp4,.webm" hidden>
+    </div>
+  </main>
+
+  <footer class="landing-footer">
+    <span>GlyphReel · made for wallpaper engines</span>
+    <span class="kbd"><kbd>Space</kbd> play / pause</span>
+  </footer>
+</section>
+
+<!-- ==================================================================== -->
+<!-- EDITOR SCREEN                                                         -->
+<!-- ==================================================================== -->
+<section id="editor" class="screen editor hidden">
+
+  <header class="topbar editor-topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 4h16v4H8zM4 8h4v16H4zM24 8h4v8h-4zM8 24h16v4H8zM16 16h8v4h-8zM12 12h8v4h-8z"/></svg>
+      <span class="brand-name">GlyphReel</span>
+      <span class="brand-sep"></span>
+      <span class="file-name" id="file-name">untitled</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-quiet" id="preset-btn" data-tip="Save and load your own looks"><svg class="icon"><use href="#i-presets"/></svg> Presets</button>
+      <button class="icon-btn" id="help-btn" data-tip="Keyboard shortcuts"><svg class="icon"><use href="#i-help"/></svg></button>
+      <button class="btn btn-quiet" id="new-video-btn" data-tip="Load a different video"><svg class="icon"><use href="#i-video"/></svg> New video</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ---------------- Stage / preview (left) ---------------- -->
+    <div class="stage">
+      <div class="preview-shell">
+        <div class="preview-frame" id="preview-frame">
+          <!-- Hidden source used by the renderer; visible video is the plain preview -->
+          <video id="source-video" class="source-video" playsinline preload="auto"></video>
+          <video id="preview-video" class="preview-video hidden" playsinline preload="auto"></video>
+          <canvas id="preview-canvas" class="preview-canvas"></canvas>
+          <canvas id="shape-overlay" class="shape-overlay"></canvas>
+
+          <div class="view-toggle" role="group" aria-label="Preview view">
+            <button class="seg" data-view="original">Original</button>
+            <button class="seg active" data-view="glyph" data-tip="Live WebGL character preview">Glyph</button>
+          </div>
+
+          <div id="preview-badge" class="preview-badge hidden"></div>
+        </div>
+      </div>
+
+      <!-- ---------------- Player controls ---------------- -->
+      <div class="player-bar">
+        <button class="icon-btn play-btn" id="play-btn" data-tip="Play / pause (Space)"><svg class="icon icon-fill"><use href="#i-play"/></svg></button>
+        <span class="time" id="time-current">00:00</span>
+        <input type="range" id="seek" class="seek" min="0" max="1000" value="0" aria-label="Seek">
+        <span class="time" id="time-total">00:00</span>
+        <span class="bar-sep"></span>
+        <button class="icon-btn" id="loop-btn" data-tip="Loop playback"><svg class="icon"><use href="#i-loop"/></svg></button>
+        <button class="icon-btn" id="rotate-left-btn" data-tip="Rotate left (R rotates right)"><svg class="icon"><use href="#i-rotate-ccw"/></svg></button>
+        <button class="icon-btn" id="rotate-right-btn" data-tip="Rotate right (R)"><svg class="icon"><use href="#i-rotate-cw"/></svg></button>
+        <span class="bar-sep"></span>
+        <div class="seg-group compact" role="group" aria-label="Fit mode">
+          <button class="seg active" data-fit="fit" data-tip="Fit: show the whole frame">Fit</button>
+          <button class="seg" data-fit="fill" data-tip="Fill: crop to fill the frame">Fill</button>
+        </div>
+        <button class="icon-btn" id="fullscreen-btn" data-tip="Full screen preview (F)"><svg class="icon"><use href="#i-expand"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ---------------- Settings panel (right) ---------------- -->
+    <aside class="settings-panel" id="settings-panel">
+
+      <div class="panel-tools">
+        <span class="panel-tools-label">Settings</span>
+        <button class="btn btn-quiet btn-sm" id="reset-btn" data-tip="Restore every setting to its default">Reset to default</button>
+      </div>
+
+      <!-- Style presets -->
+      <section class="panel section" data-section="style">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-star"/></svg><span>Style Presets</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="preset-grid" id="preset-grid">
+            <button class="chip" data-style="matrix">Matrix Green</button>
+            <button class="chip active" data-style="fullcolor">Full Color</button>
+            <button class="chip" data-style="mono">Black &amp; White</button>
+            <button class="chip" data-style="amber">Amber Terminal</button>
+            <button class="chip" data-style="cyberpunk">Cyberpunk</button>
+            <button class="chip" data-style="blueprint">Blueprint</button>
+          </div>
+          <div class="mini-actions">
+            <button class="text-btn" id="save-style-btn" data-tip="Save current settings as a preset">+ Save current as preset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Characters -->
+      <section class="panel section" data-section="characters">
+        <button class="section-head" type="button">
+          <span class="glyph-icon">Aa</span><span>Characters</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <label class="field">
+            <span class="field-label" data-tip="The character ramp used to draw brightness levels">Character set</span>
+            <select id="charset">
+              <option value="classic">Classic Ramp</option>
+              <option value="letters">Letters Only</option>
+              <option value="symbols">Numbers &amp; Symbols</option>
+              <option value="dense">Dense Detail</option>
+              <option value="minimal">Minimal Ramp</option>
+              <option value="custom">Custom text…</option>
+            </select>
+          </label>
+          <label class="field hidden" id="custom-charset-field">
+            <span class="field-label" data-tip="Type characters from darkest to brightest">Custom characters</span>
+            <input type="text" id="custom-charset" value=" .:-=+*#%@" spellcheck="false" maxlength="80">
+          </label>
+          <label class="field">
+            <span class="field-label" data-tip="Use only these characters in the video. Leave empty for the chosen character set. Line breaks and spaces are ignored.">Custom text</span>
+            <textarea id="custom-text" rows="2" placeholder="Type or paste your own text" spellcheck="false"></textarea>
+          </label>
+          <div class="field">
+            <div class="slider-head">
+              <span class="field-label" data-tip="Size of each text character — smaller means more detail">Character size</span>
+              <output id="char-size-out">12</output>
+            </div>
+            <input type="range" id="char-size" min="6" max="32" step="1" value="12">
+          </div>
+          <div class="row between">
+            <span class="field-label" data-tip="Swap dark and bright characters">Invert</span>
+            <label class="switch"><input type="checkbox" id="invert"><span class="switch-track"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Adjustments -->
+      <section class="panel section" data-section="adjustments">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-sliders"/></svg><span>Adjustments</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="field">
+            <div class="slider-head"><span class="field-label" data-tip="Overall lightness">Brightness</span><output id="brightness-out">55</output></div>
+            <input type="range" id="brightness" min="0" max="100" step="1" value="55">
+          </div>
+          <div class="field">
+            <div class="slider-head"><span class="field-label" data-tip="Difference between dark and light areas">Contrast</span><output id="contrast-out">60</output></div>
+            <input type="range" id="contrast" min="0" max="100" step="1" value="60">
+          </div>
+          <div class="field">
+            <div class="slider-head"><span class="field-label" data-tip="Color intensity — 0 is grayscale">Saturation</span><output id="saturation-out">70</output></div>
+            <input type="range" id="saturation" min="0" max="100" step="1" value="70">
+          </div>
+          <div class="field">
+            <div class="slider-head"><span class="field-label" data-tip="Make bright characters bolder and glowing">Highlight intensity</span><output id="highlight-out">45</output></div>
+            <input type="range" id="highlight" min="0" max="100" step="1" value="45">
+          </div>
+          <div class="field">
+            <div class="slider-head"><span class="field-label" data-tip="Show faint characters in dark areas instead of solid black">Shadow lift</span><output id="shadow-lift-out">0</output></div>
+            <input type="range" id="shadow-lift" min="0" max="100" step="1" value="0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Color -->
+      <section class="panel section" data-section="color">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-palette"/></svg><span>Color</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <span class="field-label" data-tip="How each character is colored">Color mode</span>
+          <div class="chip-grid" id="color-modes">
+            <button class="chip active" data-color="original">Original</button>
+            <button class="chip" data-color="matrix">Matrix</button>
+            <button class="chip" data-color="amber">Amber</button>
+            <button class="chip" data-color="mono">B &amp; W</button>
+            <button class="chip" data-color="duotone">Duotone</button>
+          </div>
+          <div class="row hidden" id="duotone-colors">
+            <label class="color-field"><span>Dark</span><input type="color" id="duo-dark" value="#101b3a"></label>
+            <label class="color-field"><span>Light</span><input type="color" id="duo-light" value="#ff2bd6"></label>
+          </div>
+          <span class="field-label spaced" data-tip="What sits behind the characters">Background</span>
+          <div class="chip-grid" id="background-modes">
+            <button class="chip active" data-bg="black">Black</button>
+            <button class="chip" data-bg="custom">Custom color</button>
+            <button class="chip" data-bg="dim">Dimmed video</button>
+          </div>
+          <div class="row hidden" id="bg-custom-row">
+            <label class="color-field"><span>Background color</span><input type="color" id="bg-color" value="#05070a"></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cutout -->
+      <section class="panel section" data-section="cutout">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-palette"/></svg><span>Cutout</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <label class="field">
+            <span class="field-label" data-tip="Draw a shape on the preview. Glyphs appear inside it, original video outside.">Shape type</span>
+            <select id="shape-type">
+              <option value="none">None</option>
+              <option value="rectangle">Rectangle</option>
+              <option value="ellipse">Ellipse</option>
+              <option value="freehand">Freehand</option>
+              <option value="brush">Brush</option>
+            </select>
+          </label>
+          <div class="hidden" id="brush-controls">
+            <div class="field">
+              <div class="slider-head"><span class="field-label" data-tip="Brush diameter in pixels at the video's native resolution">Brush size</span><output id="brush-size-out">40</output></div>
+              <input type="range" id="brush-size" min="5" max="150" step="1" value="40">
+            </div>
+            <div class="row between">
+              <span class="field-label" data-tip="Remove paint instead of adding it">Eraser</span>
+              <label class="switch"><input type="checkbox" id="brush-erase"><span class="switch-track"></span></label>
+            </div>
+          </div>
+          <div class="row between">
+            <span class="field-label" data-tip="Put glyphs outside the shape and the original video inside">Invert</span>
+            <label class="switch"><input type="checkbox" id="shape-invert"><span class="switch-track"></span></label>
+          </div>
+          <div class="field">
+            <div class="slider-head"><span class="field-label" data-tip="Feather the shape edge">Edge softness</span><output id="shape-soft-out">0</output></div>
+            <input type="range" id="shape-soft" min="0" max="100" step="1" value="0">
+          </div>
+          <div class="row between">
+            <span class="field-label" data-tip="Hide the dashed editor outline without changing the cutout">Show outline</span>
+            <label class="switch"><input type="checkbox" id="shape-outline" checked><span class="switch-track"></span></label>
+          </div>
+          <div class="shape-list" id="shape-list"></div>
+          <div class="row shape-actions">
+            <button class="btn btn-quiet btn-sm" id="shape-undo">Undo</button>
+            <button class="btn btn-quiet btn-sm" id="shape-clear">Clear shape</button>
+          </div>
+          <p class="render-note">Drag on the preview to add a shape.</p>
+        </div>
+      </section>
+
+      <!-- Framing -->
+      <section class="panel section" data-section="framing">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-rotate-cw"/></svg><span>Framing</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <span class="field-label" data-tip="Rotate the picture in 90° steps">Rotation</span>
+          <div class="row between">
+            <div class="seg-group">
+              <button class="seg" id="frame-rotate-left"><svg class="icon"><use href="#i-rotate-ccw"/></svg> Left</button>
+              <button class="seg" id="frame-rotate-right"><svg class="icon"><use href="#i-rotate-cw"/></svg> Right</button>
+            </div>
+            <span class="hint" id="rotation-value">0°</span>
+          </div>
+          <span class="field-label spaced" data-tip="How the video fits inside the output">Screen fit</span>
+          <div class="seg-group full" id="fit-modes">
+            <button class="seg active" data-fit="fit">Fit</button>
+            <button class="seg" data-fit="fill">Fill</button>
+          </div>
+          <label class="field spaced">
+            <span class="field-label" data-tip="Shape of the finished video">Output shape</span>
+            <select id="aspect">
+              <option value="16:9">16:9 · Widescreen</option>
+              <option value="21:9">21:9 · Ultrawide</option>
+              <option value="9:16">9:16 · Vertical</option>
+              <option value="source">Same as source</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Quality -->
+      <section class="panel section" data-section="quality">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-star"/></svg><span>Quality</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="seg-group full" id="quality-levels" data-tip="Output resolution and character density">
+            <button class="seg" data-quality="low">Low</button>
+            <button class="seg" data-quality="medium">Medium</button>
+            <button class="seg active" data-quality="high">High</button>
+            <button class="seg" data-quality="ultra">Ultra</button>
+          </div>
+          <div class="quality-info" id="quality-info">2560 × 1440 · 30 fps</div>
+          <span class="field-label spaced" data-tip="Frames per second of the exported video">Frame rate</span>
+          <div class="seg-group full" id="fps-levels">
+            <button class="seg" data-fps="24">24</button>
+            <button class="seg active" data-fps="30">30</button>
+            <button class="seg" data-fps="60">60</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Export -->
+      <section class="panel section" data-section="export">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-upload"/></svg><span>Export</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="row between">
+            <span class="field-label" data-tip="Mux the original audio into the render (off by default for wallpapers)">Keep audio</span>
+            <label class="switch"><input type="checkbox" id="keep-audio"><span class="switch-track"></span></label>
+          </div>
+
+          <span class="field-label spaced" data-tip="Optional: render only part of the video">Trim</span>
+          <div class="trim-row">
+            <label class="field"><span>Start</span><input type="range" id="trim-start" min="0" max="1000" value="0"><output id="trim-start-out">00:00</output></label>
+            <label class="field"><span>End</span><input type="range" id="trim-end" min="0" max="1000" value="1000"><output id="trim-end-out">00:00</output></label>
+          </div>
+
+          <div class="estimate" id="estimate">
+            <svg class="icon"><use href="#i-film"/></svg>
+            <span id="estimate-text">Estimated time — · About — MB</span>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="render-btn">
+            <svg class="icon icon-fill"><use href="#i-play"/></svg> Render Video
+          </button>
+          <p class="render-note">Renders frame-by-frame. Nothing gets choppy, even on slow PCs.</p>
+
+          <!-- Progress (shown in Stage 3) -->
+          <div class="progress-box hidden" id="progress-box">
+            <div class="progress-top"><span id="progress-label">Rendering…</span><span id="progress-percent">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-meta"><span id="progress-eta">Estimating…</span><img id="progress-thumb" alt="Current frame"></div>
+            <button class="btn btn-quiet btn-block" id="cancel-btn">Cancel render</button>
+          </div>
+
+          <!-- Finished (shown in Stage 3) -->
+          <div class="done-box hidden" id="done-box">
+            <div class="done-title"><svg class="icon"><use href="#i-folder"/></svg> Render complete</div>
+            <div class="done-file" id="done-file">—</div>
+            <div class="row">
+              <a class="btn btn-primary btn-block" id="download-btn" download><svg class="icon"><use href="#i-download"/></svg> Download</a>
+              <button class="btn btn-quiet btn-block" id="open-folder-btn"><svg class="icon"><use href="#i-folder"/></svg> Open folder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI agent / MCP -->
+      <section class="panel section" data-section="mcp">
+        <button class="section-head" type="button">
+          <svg class="icon"><use href="#i-sliders"/></svg><span>AI agent (MCP)</span><svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="section-body">
+          <div class="row between">
+            <span class="field-label" data-tip="Allow local AI agents to control GlyphReel through MCP">Enable MCP server</span>
+            <label class="switch"><input type="checkbox" id="mcp-enabled" checked><span class="switch-track"></span></label>
+          </div>
+          <div class="field">
+            <span class="field-label">Local MCP address</span>
+            <input type="text" id="mcp-address" readonly>
+          </div>
+          <div class="field">
+            <span class="field-label">Client configuration</span>
+            <textarea id="mcp-config" rows="4" readonly spellcheck="false"></textarea>
+          </div>
+          <div class="field">
+            <span class="field-label">Starter prompt for your agent</span>
+            <textarea id="mcp-prompt" rows="6" readonly spellcheck="false"></textarea>
+          </div>
+          <p class="render-note">Only local programs on this PC can connect. Turn this off to refuse all MCP calls.</p>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+</section>
+
+<!-- ==================================================================== -->
+<!-- Overlays                                                              -->
+<!-- ==================================================================== -->
+<div class="overlay hidden" id="help-overlay" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="overlay-card">
+    <div class="overlay-head">
+      <h2>Keyboard shortcuts</h2>
+      <button class="icon-btn" id="help-close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="shortcut-list">
+      <div><span>Play / pause</span><span class="kbd"><kbd>Space</kbd></span></div>
+      <div><span>Full screen preview</span><span class="kbd"><kbd>F</kbd></span></div>
+      <div><span>Rotate right</span><span class="kbd"><kbd>R</kbd></span></div>
+      <div><span>Open help</span><span class="kbd"><kbd>?</kbd></span></div>
+      <div><span>Close overlay</span><span class="kbd"><kbd>Esc</kbd></span></div>
+    </div>
+    <p class="overlay-note">Tip: drag a video file onto the landing screen to get started.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="preset-overlay" role="dialog" aria-modal="true" aria-label="Saved presets">
+  <div class="overlay-card">
+    <div class="overlay-head">
+      <h2>My presets</h2>
+      <button class="icon-btn" id="preset-close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="saved-list" id="saved-list"><p class="empty-note">No saved presets yet. Use “Save current as preset” in the Style section.</p></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="save-preset-overlay" role="dialog" aria-modal="true" aria-label="Save preset">
+  <div class="overlay-card">
+    <div class="overlay-head">
+      <h2>Save current look</h2>
+      <button class="icon-btn" id="save-preset-close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <label class="field">
+      <span class="field-label">Preset name</span>
+      <input type="text" id="preset-name" maxlength="40" placeholder="e.g. Neon Rain" spellcheck="false">
+    </label>
+    <div class="overlay-actions">
+      <button class="btn btn-quiet" id="preset-save-cancel">Cancel</button>
+      <button class="btn btn-primary" id="preset-save-confirm">Save preset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="js/settings-schema.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/render-pipeline.js"></script>
+<script src="js/app.js"></script>
+<script src="js/mcp-bridge.js"></script>
+</body>
+</html>
